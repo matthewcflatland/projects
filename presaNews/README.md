@@ -12,10 +12,19 @@ Newsletter task project for school. Can register as a Reader, Editor, or Journal
 
 cd presaNews
 
-2. Create and activate a virtual environment (recommended): On Windows: python -m venv venv venv\\Scripts\\activate On macOS/Linux: python3 -m venv venv source venv/bin/activate
-3. Install the required Python packages: pip install -r requirements.txt
-4. Create an .env file in the root directory and enter the SECRET\_KEY=’secret-key-from-setting.py’
-5. Configure Email Settings: For sending emails (like password resets), update your email credentials in .env file in root directory. EMAIL\_HOST\_USER = 'your-email@example.com' EMAIL\_HOST\_PASSWORD = 'your-email-password-or-app-password' Note: For Gmail, you might need to create an App Password and enable "Less secure app access".
+2. Create and activate a virtual environment (recommended):
+
+On Windows: python -m venv venv 
+
+   venv\\Scripts\\activate 
+
+On macOS/Linux: python3 -m venv venv 
+
+   source venv/bin/activate
+
+2. Install the required Python packages: pip install -r requirements.txt
+3. Create an .env file in the root directory and enter the SECRET\_KEY=’secret-key-from-setting.py’
+4. Configure Email Settings: For sending emails (like password resets), update your email credentials in .env file in root directory. EMAIL\_HOST\_USER = 'your-email@example.com' EMAIL\_HOST\_PASSWORD = 'your-email-password-or-app-password' Note: For Gmail, you might need to create an App Password and enable "Less secure app access".
 
 ## Database Setup
 
@@ -38,7 +47,7 @@ Authentication (grabsomore app): Login at / (root URL) Register at /register/ Re
 
 ○​ GET /api/articles/subscribed/: Return articles only from the
 
-reader’s subscribed publishers/journalists.
+   reader’s subscribed publishers/journalists.
 
 ○​ GET /api/articles/\<id\>/: Retrieve a single article.
 
@@ -48,7 +57,7 @@ reader’s subscribed publishers/journalists.
 
 ○​ DELETE /api/articles/\<id\>/: Delete article (editors/journalists).
 
-All API endpoints require authentication. Use POST /api/token/ with login credentials to receive your login token. Header should contain: Authorization: Token ‘user-login-token’
+All API endpoints require authentication. Use POST /api/token/ with login credentials to receive your login token. Header needs to contain: Authorization: Token ‘user-login-token’
 
 ## Password Reset Testing
 
