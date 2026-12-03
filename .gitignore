@@ -2,3 +2,4 @@ AuthLog/.env
 /.postman
 /postman
 presaNews/.env
+presaNews/cspell.json

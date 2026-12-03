@@ -29,11 +29,9 @@ def api_approved(request):
     """API endpoint for approving articles"""
     if request.method == "POST":
         user = request.user
-        try:
-            user_group = user.groups.first()
-        except Exception:
-            user_group = ""
-        if user_group.name == "Editor":
+        user_group = user.groups.first()
+        group_name = user_group.name if user_group else None
+        if group_name == "Editor":
             article_id = request.data.get("article_id")
             try:
                 article = Article.objects.get(id=article_id)
@@ -88,9 +86,9 @@ def api_view_subscriptions(request):
 @authentication_classes((TokenAuthentication,))
 @permission_classes((IsAuthenticated,))
 def api_retrieve_article(request, article_id):
-    """API endpoint for retriving an article,
+    """API endpoint for retrieving an article,
     editing an article and deleting an article"""
-    # get request for retriving an article
+    # get request for retrieving an article
     if request.method == "GET":
         try:
             article = Article.objects.get(id=article_id)
@@ -107,10 +105,8 @@ def api_retrieve_article(request, article_id):
     # put request to edit an article
     elif request.method == "PUT":
         user = request.user
-        try:
-            user_group = user.groups.first()
-        except Exception:
-            user_group = ""
+        user_group = user.groups.first()
+        group_name = user_group.name if user_group else None
 
         if user.has_perms(["newsletter.change_article"]):
             try:
@@ -138,7 +134,9 @@ def api_retrieve_article(request, article_id):
             # verifies user is an Editor before approving article
             if article.approved is False:
                 if approve is True:
-                    if user_group.name == "Editor":
+                    if group_name == "Editor":
+                        article.approved = True
+                        article.save()
                         approve_article(request, article)
                     else:
                         msg = "Do not have authorization to approve articles."
@@ -197,7 +195,7 @@ def api_retrieve_article(request, article_id):
 @authentication_classes((TokenAuthentication,))
 @permission_classes((IsAuthenticated,))
 def api_view_articles(request):
-    """API Endpoint for retriving all articles and creating a new article"""
+    """API Endpoint for retrieving all articles and creating a new article"""
 
     # get request to retrieve all articles list_articles
     if request.method == "GET":
@@ -267,14 +265,14 @@ def view_subscriptions(request):
     j_articles = []
     p_articles = []
 
-    # iteratis though the subscriptions to create a new list
+    # iterate through the subscriptions to create a new list
     # with unique articles
     for j in journalists:
-        temp = Article.objects.filter(author=j.id)
+        temp = Article.objects.filter(Q(author=j.id), approved=True)
         j_articles.append(temp)
 
     for p in publishers:
-        temp = Article.objects.filter(publisher=p)
+        temp = Article.objects.filter(publisher=p, approved=True)
         p_articles.append(temp)
 
     return render(
@@ -289,11 +287,9 @@ def view_subscriptions(request):
 def subscribe_journalist(request, article_id):
     """subscribes to journalist"""
     user = request.user
-    try:
-        user_group = user.groups.first()
-    except Exception:
-        user_group = ""
-    if user_group.name == "Reader":
+    user_group = user.groups.first()
+    group_name = user_group.name if user_group else None
+    if group_name == "Reader":
         try:
             article = Article.objects.get(id=article_id)
             author = article.author
@@ -314,7 +310,7 @@ def subscribe_journalist(request, article_id):
         return render(
                 request,
                 "newsletter/list_articles.html",
-                {"error": "Do not have permssion to subscribe"}
+                {"error": "Do not have permission to subscribe"}
             )
 
 
@@ -322,11 +318,9 @@ def subscribe_journalist(request, article_id):
 def subscribe_publisher(request, article_id):
     """subscribes to publisher"""
     user = request.user
-    try:
-        user_group = user.groups.first()
-    except Exception:
-        user_group = ""
-    if user_group.name == "Reader":
+    user_group = user.groups.first()
+    group_name = user_group.name if user_group else None
+    if group_name == "Reader":
         try:
             article = Article.objects.get(id=article_id)
             publisher = Publisher.objects.get(id=article.publisher.id)
@@ -346,13 +340,13 @@ def subscribe_publisher(request, article_id):
         return render(
                 request,
                 "newsletter/list_articles.html",
-                {"error": "Do not have permssion to subscribe"}
+                {"error": "Do not have permission to subscribe"}
             )
 
 
 def approve_article(request, article):
     """emails all subscribed users with newly approved article"""
-    # query all users that have subcribed to approved article
+    # query all users that have subscribed to approved article
     # journalist or publisher
     user = request.user
     token = Token.objects.get(user=user)
@@ -454,10 +448,8 @@ def delete_article(request, article_id):
 def edit_article(request, article_id):
     """Renders edit article page with article information"""
     user = request.user
-    try:
-        user_group = user.groups.first()
-    except Exception:
-        user_group = ""
+    user_group = user.groups.first()
+    group_name = user_group.name if user_group else None
 
     # checks if user has permission to edit articles
     if user.has_perms(["newsletter.change_article"]):
@@ -487,11 +479,13 @@ def edit_article(request, article_id):
             article.content = new_content
 
             # checks if user is an editor and if they can approve the article
-            if user_group.name == "Editor":
+            if group_name == "Editor":
                 if article.approved:
                     article.save()
                 else:
                     if approve == "True":
+                        article.approved = True
+                        article.save()
                         approve_article(request, article)
                     else:
                         article.save()
@@ -503,7 +497,7 @@ def edit_article(request, article_id):
         # Show form when page is first loaded (GET request)
         return render(
             request, "newsletter/edit_article.html",
-            {"article": article, "user_group": user_group}
+            {"article": article, "user_group": group_name}
         )
 
     else:
@@ -518,10 +512,8 @@ def edit_article(request, article_id):
 def list_articles(request):
     """Renders list of all articles on the page"""
     user = request.user
-    try:
-        user_group = user.groups.first()
-    except Exception:
-        user_group = ""
+    user_group = user.groups.first()
+    group_name = user_group.name if user_group else None
 
     # checks if user has permission to view articles
     if user.has_perms(["newsletter.view_article"]):
@@ -532,7 +524,7 @@ def list_articles(request):
             edit_perm = True
 
             # checks if user is a Journalist
-            if user_group.name == "Journalist":
+            if group_name == "Journalist":
                 articles = Article.objects.filter(author=user)
 
             else:
@@ -552,7 +544,7 @@ def list_articles(request):
                 "articles": articles,
                 "edit_perm": edit_perm,
                 "create_perm": create_perm,
-                "user_group": user_group}
+                "user_group": group_name}
         )
     else:
         return render(
@@ -566,10 +558,9 @@ def list_articles(request):
 def display_article(request, article_id):
     """Renders a requested article page with article information"""
     user = request.user
-    try:
-        user_group = user.groups.first()
-    except Exception:
-        user_group = ""
+    user_group = user.groups.first()
+    group_name = user_group.name if user_group else None
+
     try:
         article = Article.objects.get(id=article_id)
     except Article.DoesNotExist:
@@ -578,7 +569,7 @@ def display_article(request, article_id):
             "newsletter/list_articles.html",
             {"error": "Article not found."}
         )
-    if user_group.name == "Reader":
+    if group_name == "Reader":
         if article.approved:
             return render(
                 request, "newsletter/article.html", {"article": article}

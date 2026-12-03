@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 
 
 class ArticleSerializer(serializers.ModelSerializer):
+    """Serializer for the Article model."""
     class Meta:
         model = Article
         fields = [
@@ -17,6 +18,7 @@ class ArticleSerializer(serializers.ModelSerializer):
 
 
 class NewsletterSerializer(serializers.ModelSerializer):
+    """Serializer for the Newsletter model."""
     class Meta:
         model = Newsletter
         fields = [
@@ -29,12 +31,14 @@ class NewsletterSerializer(serializers.ModelSerializer):
 
 
 class PublisherSerializer(serializers.ModelSerializer):
+    """Serializer for the Publisher model."""
     class Meta:
         model = Publisher
         fields = ["name"]
 
 
-class UserSerialiser(serializers.ModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
+    """Serializer for the CustomUser model."""
     class Meta:
         User = get_user_model()
         model = User

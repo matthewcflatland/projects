@@ -191,8 +191,7 @@ class SingleArticleAPITestCase(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(updated_response.data['approved'], False)
 
-    @patch('newsletter.views.approve_article')
-    def test_api_edit_article_editor(self, mock_fetch):
+    def test_api_edit_article_editor(self):
         """testing API endpoint editor role editing an article"""
         data = {"title": "test Article updated!2",
                 "content": "test",
@@ -208,24 +207,21 @@ class SingleArticleAPITestCase(APITestCase):
         self.assertEqual(
             updated_response.data['title'], "test Article updated!2")
 
-        data = {"title": "test Article updated!2",
+    @patch('newsletter.views.approve_article')
+    def test_api_edit_article_editor_approved(self, mock_fetch):
+        """testing API endpoint editor role editing an article
+        and approving it"""
+        data = {"title": "test Article updated!3",
                 "content": "test",
                 "author": self.journalist.id,
                 "created_at": datetime.now(),
                 "publisher": self.journalist.publisher.name,
                 "approved": True}
-        mock_fetch.return_value = {
-                "title": "test Article updated!2",
-                "content": "test",
-                "author": self.journalist.id,
-                "created_at": datetime.now(),
-                "publisher": self.journalist.publisher.name,
-                "approved": True}
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token_e}")
         response = self.client.put(self.url, data, format='json')
-        updated_response = self.client.get(self.url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['approved'], True)
         mock_fetch.assert_called()
-        self.assertEqual(mock_fetch.return_value['approved'], True)
 
     def test_api_delete_article_reader(self):
         """testing API endpoint reader role deleting an article"""

@@ -5,6 +5,9 @@ from newsletter.models import Publisher
 
 
 class ResetToken(models.Model):
+    """Model to store password reset tokens for users.
+    Each token is unique and has an expiry date.
+    """
     # Reference to the user who requested the password reset
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE
@@ -23,6 +26,7 @@ class ResetToken(models.Model):
 
 
 class CustomUser(AbstractUser):
+    """Custom user model extending Django's AbstractUser."""
     email = models.EmailField(unique=True, null=False, blank=False)
     publisher = models.ForeignKey(
         Publisher, on_delete=models.CASCADE, null=True, blank=True)

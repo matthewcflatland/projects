@@ -1,3 +1,5 @@
+# 
+
 # presaNews
 
 ## A Example project to simulate a newsletter website
@@ -12,21 +14,41 @@ cd presaNews
 
 2. Create and activate a virtual environment (recommended): On Windows: python -m venv venv venv\\Scripts\\activate On macOS/Linux: python3 -m venv venv source venv/bin/activate
 3. Install the required Python packages: pip install -r requirements.txt
-4. Configure Email Settings: For sending emails (like password resets), update your email credentials in presaNews/settings.py under the email section: EMAIL\_HOST\_USER = 'your-email@example.com' EMAIL\_HOST\_PASSWORD = 'your-email-password-or-app-password' Note: For Gmail, you might need to create an App Password and enable "Less secure app access".
+4. Create an .env file in the root directory and enter the SECRET\_KEY=’secret-key-from-setting.py’
+5. Configure Email Settings: For sending emails (like password resets), update your email credentials in .env file in root directory. EMAIL\_HOST\_USER = 'your-email@example.com' EMAIL\_HOST\_PASSWORD = 'your-email-password-or-app-password' Note: For Gmail, you might need to create an App Password and enable "Less secure app access".
 
 ## Database Setup
 
 1. Create MySQL database: Login to your MySQL server and create the database: CREATE DATABASE presanews\_db;
-2. Update database credentials in presaNews/settings.py if your MySQL username or password differ: DATABASES = { 'default': { 'ENGINE': 'django.db.backends.mysql', 'NAME': 'presanews\_db', 'USER': 'root', 'PASSWORD': 'your\_mysql\_password', 'HOST': 'localhost', 'PORT': '', } }
-3. Install MySQL Python adapter if not already installed: pip install mysqlclient
-4. Apply migrations: Run the following commands to create the necessary database tables: python manage.py makemigrations python manage.py migrate
-5. Create a superuser (for admin access): python manage.py createsuperuser Follow the prompts to create a user with admin privileges.
+2. Update database settings in presaNews/settings.py if your MySQL username or password differ: DATABASES = { 'default': { 'ENGINE': 'django.db.backends.mysql', 'NAME': 'presanews\_db', 'HOST': 'localhost', 'PORT': '', } }
+3. Update .env file in root directory with database credentials: 'DB\_USER': 'root', 'DB\_PASSWORD': 'your\_mysql\_password',
+4. Install MySQL Python adapter if not already installed: pip install mysqlclient
+5. Apply migrations: Run the following commands to create the necessary database tables: python manage.py makemigrations python manage.py migrate
+6. Create a superuser (for admin access): python manage.py createsuperuser Follow the prompts to create a user with admin privileges.
 
 ## Usage
 
 Run the development server: python manage.py runserver Access the application: Open your browser and go to: http://127.0.0.1:8000/ You can login, register new users, browse products, and test password reset functionality.
 
 Authentication (grabsomore app): Login at / (root URL) Register at /register/ Request password reset at /request-password-reset/ Reset password via emailed token link presaNews (presaNews app): View all Articles and Newsletters at / (root URL, depending on project URL setup) View Articles. Edit Articles(if authorized), add articles, delete articles. View Newsletters(if authorized), add newsletters, delete newsletters, edit newsletters.
+
+## API Endpoints
+
+○​ GET /api/articles/: Return a list of all approved articles.
+
+○​ GET /api/articles/subscribed/: Return articles only from the
+
+reader’s subscribed publishers/journalists.
+
+○​ GET /api/articles/\<id\>/: Retrieve a single article.
+
+○​ POST /api/articles/: Create article (journalists only).
+
+○​ PUT /api/articles/\<id\>/: Update article (editors/journalists).
+
+○​ DELETE /api/articles/\<id\>/: Delete article (editors/journalists).
+
+All API endpoints require authentication. Use POST /api/token/ with login credentials to receive your login token. Header should contain: Authorization: Token ‘user-login-token’
 
 ## Password Reset Testing
 

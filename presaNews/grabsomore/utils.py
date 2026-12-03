@@ -5,7 +5,7 @@ from django.contrib.auth.models import (
 )  # Django's built-in user, group, and permission models
 
 
-def create_publisher(new_publisher, username):
+def create_publisher(new_publisher):
 
     if new_publisher == "" or new_publisher == "Optional":
         publisher = None

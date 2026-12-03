@@ -3,6 +3,7 @@ from .models import ResetToken, CustomUser
 
 
 class UserModelTest(TestCase):
+    """Test case for the CustomUser model."""
     def setUp(self):
         # Create a User object for testing
         self.user = CustomUser.objects.create_user(
@@ -31,6 +32,7 @@ class UserModelTest(TestCase):
 
 
 class ResetTokenModelTest(TestCase):
+    """Test case for the ResetToken model."""
     def setUp(self):
         # Create a User object for testing
         self.user = CustomUser.objects.create_user(

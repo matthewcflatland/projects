@@ -48,17 +48,6 @@
                     {% endif %} 
                 </td>
             </tr>
-            {% if user_group.name == "Editor" %}
-            <tr>
-                <td><label for="approved">Approved:</label></td>
-                <td>
-                  <select name="approve" id="approve" required>
-                      <option value="False">No</option>
-                      <option value="True">Yes</option>
-                  </select>
-                </td>
-            </tr>
-            {% endif %}
         </table>
         <br>
         <button type="submit">Save Edits</button>

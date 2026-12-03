@@ -3,6 +3,7 @@ from django.db import models
 
 
 class Publisher(models.Model):
+    """Model to represent a publisher in the system."""
     name = models.CharField(max_length=100)
     # The name of the publisher, like "Tech News Daily"
 
@@ -13,6 +14,7 @@ class Publisher(models.Model):
 
 
 class Article(models.Model):
+    """Model to represent an article in the system."""
     title = models.CharField(max_length=200)
     # The title of the article
 
@@ -49,6 +51,7 @@ class Article(models.Model):
 
 
 class Newsletter(models.Model):
+    """Model to represent a newsletter in the system."""
     title = models.CharField(max_length=200)
     # The title of the newsletter
 

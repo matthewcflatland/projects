@@ -1,5 +1,7 @@
 import os
 
+from django.db import (transaction, IntegrityError
+)  # To handle database transactions (like creating users)
 from django.shortcuts import (
     render,
     redirect,
@@ -125,21 +127,20 @@ def register_user(request):
         else:
             password = request.POST.get("password")
             email = request.POST.get("email")
-            if account_type == "Reader":
-                publisher = None
-            else:
-                temp_pub = request.POST.get("publisher")
-                publisher = create_publisher(temp_pub, username)
-
+            temp_pub = request.POST.get("publisher")
             try:
-                # Create a new user in the database
-                user = CustomUser.objects.create_user(
-                    username=username,
-                    password=password,
-                    email=email,
-                )
-                Token.objects.get_or_create(user=user)
-            except Exception:
+                with transaction.atomic():
+                    # Create a new user in the database
+                    publisher = create_publisher(
+                        temp_pub
+                    ) if account_type != "Reader" else None
+                    user = CustomUser.objects.create_user(
+                        username=username,
+                        password=password,
+                        email=email,
+                    )
+                    Token.objects.get_or_create(user=user)
+            except IntegrityError:
                 return render(
                     request,
                     "grabsomore/register.html",
@@ -167,7 +168,9 @@ def register_user(request):
                 user.publisher_subscriptions.set([])
             else:
                 # If account type is invalid, do nothing (or handle error)
-                pass
+                return render(request, "grabsomore/account_type.html", {
+                    "error": "Invalid account type selected."
+                })
 
             user.save()  # Save all changes to the database
 
@@ -210,13 +213,12 @@ def welcome(request):
     """renders the welcome page for logged-in users, showing their
     username and group."""
     user = request.user  # Get the currently logged-in user
-    user_group = (
-        user.groups.first()
-    )  # Get the first group the user belongs to (if any)
+    user_group = user.groups.first()  # Get the first group the user belongs to (if any)
+    group_name = user_group.name if user_group else None
     return render(
         request,
         "grabsomore/welcome.html",
-        {"user": user, "user_group": user_group},
+        {"user": user, "user_group": group_name},
     )  # Show the welcome page
 
 
